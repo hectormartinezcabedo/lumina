@@ -37,6 +37,14 @@ app.use((req, res) => {
   res.status(404).json({ error: `Ruta no encontrada: ${req.method} ${req.originalUrl}` });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, (err) => {
+  if (err) {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`El puerto ${PORT} ya está ocupado por otro programa. Cambia PORT en .env (y API_URL en js/api.js).`);
+    } else {
+      console.error('No se pudo arrancar el servidor:', err.message);
+    }
+    process.exit(1);
+  }
   console.log(`API de Lúmina escuchando en http://localhost:${PORT}`);
 });
