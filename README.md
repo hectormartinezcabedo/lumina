@@ -29,17 +29,18 @@ Desde el Hito 1, los datos vienen de MySQL a través de una API REST y `mockData
 
 | Método | Ruta | Respuesta |
 |---|---|---|
-| GET | `/api/servicios` | Lista de servicios con fotógrafo, categoría y valoración media (200) |
-| GET | `/api/servicios?categoria=bodas` | Lista filtrada por categoría (200) |
-| GET | `/api/servicios/:id` | Detalle del servicio con sus reseñas (200 · 404 si no existe · 400 si el id no es válido) |
-| GET | `/api/categorias` | Categorías con el número de servicios (200) |
+| GET | `/api/ofertas` | Ofertas con fotógrafo, tipo de paquete y valoración media (200) |
+| GET | `/api/ofertas?categoria=bodas` | Ofertas filtradas por tipo de paquete (200) |
+| GET | `/api/ofertas/:id` | Oferta con paquete, fotógrafo y opiniones (200 · 404 si no existe · 400 si el id no es válido) |
+| GET | `/api/paquetes` | Paquetes con el número de ofertas que los usan (200) |
 | GET | `/api/health` | Estado de la API y de la conexión con MySQL |
 
 Cualquier error de base de datos devuelve **500** con `{ "error": "..." }`.
 
-### Modelo de datos
+### Modelo de datos (el del Proyecto 1)
 
-`usuario` 1:1 `fotografo` 1:N `servicio` N:1 `categoria` · `reserva` y `resena` enlazan `usuario` con `servicio` · `favorito` es la tabla intermedia M:N entre `usuario` y `servicio`.
+`fotografo` 1:N `oferta` N:1 `paquete` · `usuario` 1:N `reserva` N:1 `oferta` · `reserva` 1:1 `opinion`.
+`reserva` es la tabla intermedia de la relación M:N entre `usuario` y `oferta`.
 
 ## Demo rápida
 

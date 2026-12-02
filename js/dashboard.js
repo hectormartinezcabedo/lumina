@@ -1,6 +1,6 @@
 /* ==========================================================================
    dashboard.js — Renderizado dinámico de tarjetas + filtro en tiempo real
-   Pide los servicios a la API (GET /api/servicios, ver js/api.js) e inyecta
+   Pide los servicios a la API (GET /api/ofertas, ver js/api.js) e inyecta
    las tarjetas en el DOM usando <template> + cloneNode.
    Filtra por texto y categoría al vuelo.
    ========================================================================== */
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let SERVICIOS = [];
   counter.textContent = "Cargando servicios…";
   try {
-    SERVICIOS = await apiGet("/servicios");
+    SERVICIOS = await apiGet("/ofertas");
   } catch (err) {
     console.error("No se pudieron cargar los servicios:", err);
     counter.textContent = "No se han podido cargar los servicios";
@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     node.querySelector(".card__title").textContent = s.titulo;
     node.querySelector(".js-autor").textContent = `Por ${s.fotografo}`;
     node.querySelector(".js-ciudad").textContent = s.ciudad;
-    node.querySelector(".js-rating").textContent = `★ ${s.valoracion.toFixed(1)} (${s.resenas})`;
+    node.querySelector(".js-rating").textContent = s.resenas > 0 ? `★ ${s.valoracion.toFixed(1)} (${s.resenas})` : "★ Nuevo";
     node.querySelector(".card__price").textContent = `Desde ${s.precio} €`;
 
     const heart = node.querySelector(".js-fav");

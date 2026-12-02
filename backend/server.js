@@ -6,7 +6,7 @@ require('dotenv').config({ quiet: true });
 const express = require('express');
 const cors = require('cors');
 const pool = require('./src/config/db');
-const serviciosRoutes = require('./src/routes/servicios.routes');
+const ofertasRoutes = require('./src/routes/ofertas.routes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -30,7 +30,7 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-app.use('/api', serviciosRoutes);
+app.use('/api', ofertasRoutes);
 
 // Cualquier otra ruta: 404 en JSON
 app.use((req, res) => {
