@@ -9,7 +9,7 @@ const pool = require('./src/config/db');
 const serviciosRoutes = require('./src/routes/servicios.routes');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 3001;
 
 // CORS: el frontend (Live Server, puerto 5500) y la API (puerto 3000) son
 // orígenes distintos. Solo se autorizan los orígenes de CORS_ORIGIN.

@@ -3,7 +3,7 @@
    Todas las páginas piden los datos al backend Express con fetch().
    ========================================================================== */
 
-const API_URL = "http://localhost:3000/api";
+const API_URL = "http://localhost:3001/api";
 
 /* Pide una ruta a la API y devuelve el JSON.
    Si la respuesta no es 2xx lanza un error con el código HTTP (404, 500...). */

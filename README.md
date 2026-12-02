@@ -20,9 +20,9 @@ Desde el Hito 1, los datos vienen de MySQL a través de una API REST y `mockData
    cd backend
    cp .env.example .env      # y escribe tu contraseña de MySQL en DB_PASSWORD
    npm install
-   npm start                 # → http://localhost:3000
+   npm start                 # → http://localhost:3001
    ```
-   Comprueba que responde abriendo http://localhost:3000/api/health.
+   Comprueba que responde abriendo http://localhost:3001/api/health.
 3. **Web.** Abre `index.html` con **Live Server** (puerto 5500).
 
 ### Endpoints
