@@ -563,6 +563,7 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 .services-empty { text-align: center; padding: 3rem 1rem; color: var(--color-text-muted); }
 .services-empty h3 { color: var(--color-text-main); margin-bottom: 0.5rem; }
 .services-empty p { margin-bottom: 1.25rem; }
+.services-error { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--color-text-muted); }
 .card-wrap { position: relative; }
 .card-wrap > .card__heart { position: absolute; top: 1rem; right: 1rem; z-index: 2; transition: transform 0.2s; }
 .card-wrap:hover > .card__heart { transform: translateY(-4px); }

@@ -3,3 +3,6 @@ Thumbs.db
 .vscode/
 node_modules/
 *.log
+
+# Credenciales de la base de datos
+.env
