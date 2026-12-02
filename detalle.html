@@ -9,6 +9,15 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
+    .detail-layout[aria-busy="true"] { visibility: hidden; }
+    .detail-reviews { margin-top: 3rem; }
+    .detail-reviews h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .detail-review { padding: 1rem 0; border-top: 1px solid var(--color-border, #e5e5e5); }
+    .detail-review__head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.35rem; font-weight: 600; }
+    .detail-review p { color: var(--color-text-muted); line-height: 1.5; }
+    .detail-error { text-align: center; padding: 4rem 1rem; }
+    .detail-error h1 { font-size: 2rem; margin-bottom: 0.75rem; }
+    .detail-error p { color: var(--color-text-muted); margin-bottom: 1.5rem; }
     .detail-layout { display: grid; grid-template-columns: 1fr; gap: 2rem; }
     .detail-img { position: relative; border-radius: var(--radius-md); height: 400px; background: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000&auto=format&fit=crop') center/cover; }
     @media (min-width: 768px) { .detail-layout { grid-template-columns: 1.2fr 1fr; } }
@@ -163,24 +172,24 @@
           <a href="explorar.html" style="color: var(--color-text-muted); font-size: 0.9rem;">← Volver a explorar</a>
         </div>
         
-        <div class="detail-layout">
+        <div class="detail-layout" id="detail-layout" aria-busy="true">
           <div class="detail-img">
             <input type="checkbox" id="fav-retratos-sofia" class="fav-checkbox">
             <label for="fav-retratos-sofia" class="fav-label" title="Añadir a favoritos"></label>
           </div>
           <div>
-            <span class="card__badge" style="position:static; display:inline-block; margin-bottom:1rem; background:var(--color-badge-bg); color:var(--color-primary);">Retratos</span>
-            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Retratos que hablan de ti</h1>
-            <p style="color: var(--color-text-muted); margin-bottom: 1.5rem;">Por Sofía Martínez · Madrid, España</p>
+            <span class="card__badge" id="detail-badge" style="position:static; display:inline-block; margin-bottom:1rem; background:var(--color-badge-bg); color:var(--color-primary);">Retratos</span>
+            <h1 id="detail-title" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Retratos que hablan de ti</h1>
+            <p id="detail-meta" style="color: var(--color-text-muted); margin-bottom: 1.5rem;">Por Sofía Martínez · Madrid, España</p>
             
-            <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">150 € <span style="font-size: 1rem; color: var(--color-text-muted); font-family: var(--font-sans); font-weight: 400;">/ sesión</span></h2>
+            <h2 id="detail-price" style="font-size: 2rem; margin-bottom: 1.5rem;">150 € <span style="font-size: 1rem; color: var(--color-text-muted); font-family: var(--font-sans); font-weight: 400;">/ sesión</span></h2>
             
-            <p style="margin-bottom: 2rem; line-height: 1.6; color: var(--color-text-muted);">
+            <p id="detail-desc" style="margin-bottom: 2rem; line-height: 1.6; color: var(--color-text-muted);">
               Sumérgete en una experiencia fotográfica única. Capturamos tu esencia con iluminación natural y un enfoque íntimo. Incluye 2 horas de sesión, cambios de vestuario y 15 fotografías editadas en alta resolución.
             </p>
 
             <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Qué incluye</h3>
-            <ul style="margin-bottom: 2rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem;">
+            <ul id="detail-incluye" style="margin-bottom: 2rem; color: var(--color-text-muted); display: flex; flex-direction: column; gap: 0.5rem;">
               <li>✓ 2 horas de sesión</li>
               <li>✓ Cambios de vestuario</li>
               <li>✓ 15 fotos retocadas</li>
@@ -192,6 +201,19 @@
               Reservar sesión →
             </label>
           </div>
+        </div>
+
+        <!-- Reseñas del servicio (vienen de la tabla resena) -->
+        <section class="detail-reviews" id="detail-reviews" hidden>
+          <h2 id="detail-reviews-title">Reseñas</h2>
+          <div id="detail-reviews-list"></div>
+        </section>
+
+        <!-- Se muestra si el servicio no existe (404) o la API no responde (500) -->
+        <div class="detail-error" id="detail-error" role="alert" hidden>
+          <h1 id="detail-error-title">Servicio no encontrado</h1>
+          <p id="detail-error-msg">El servicio que buscas no existe o ya no está disponible.</p>
+          <a href="index.html" class="btn btn--primary">Ver todos los servicios</a>
         </div>
       </main>
     </div>
@@ -264,30 +286,74 @@
       </p>
     </form>
   </div>
-  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
   <script>
-    /* Muestra el servicio pedido en la URL leyendo los datos de mockData.js.
-       Acepta ?id=N (Dashboard) o ?servicio=categoria (enlaces de Explorar).
-       Se usa textContent para que nada de la URL se interprete como HTML. */
-    (function () {
+    /* Pide a la API el servicio indicado en la URL y lo pinta en la página.
+       - detalle.html?id=N            → GET /api/servicios/N
+       - detalle.html?servicio=bodas  → GET /api/servicios?categoria=bodas (el mejor valorado)
+       - detalle.html                 → el primer servicio destacado
+       Se usa textContent para que nada de la URL ni de la BD se interprete como HTML. */
+    (async function () {
       const params = new URLSearchParams(window.location.search);
-      const id = Number(params.get('id'));
+      const idParam = params.get('id');
       const cat = (params.get('servicio') || '').toLowerCase();
 
-      const s = SERVICIOS.find((x) => x.id === id)
-        || SERVICIOS.find((x) => x.categoria.toLowerCase() === cat)
-        || SERVICIOS.find((x) => x.id === 2); // Por defecto: Retratos
-
-      const euros = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + ' €';
+      const layout = document.getElementById('detail-layout');
+      const euros = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
       const GASTOS = 5;
 
+      function mostrarError(titulo, mensaje) {
+        layout.hidden = true;
+        layout.style.display = 'none';
+        document.getElementById('detail-error-title').textContent = titulo;
+        document.getElementById('detail-error-msg').textContent = mensaje;
+        document.getElementById('detail-error').hidden = false;
+        document.title = `${titulo} | Lúmina`;
+      }
+
+      let s;
+      try {
+        if (idParam !== null) {
+          s = await apiGet(`/servicios/${encodeURIComponent(idParam)}`);
+        } else {
+          const lista = await apiGet(cat ? `/servicios?categoria=${encodeURIComponent(cat)}` : '/servicios');
+          if (lista.length === 0) {
+            return mostrarError('Sin servicios', 'Todavía no hay servicios en esta categoría.');
+          }
+          s = await apiGet(`/servicios/${lista[0].id}`);
+        }
+      } catch (err) {
+        console.error('Error al cargar el servicio:', err);
+        if (err.status === 404 || err.status === 400) {
+          return mostrarError('Servicio no encontrado', 'El servicio que buscas no existe o ya no está disponible.');
+        }
+        return mostrarError('Sin conexión con el servidor', 'No se han podido cargar los datos. Comprueba que la API está arrancada y recarga la página.');
+      }
+
+      /* ---------- Datos principales ---------- */
       document.title = `${s.titulo} | Lúmina`;
-      document.querySelector('.detail-layout .card__badge').textContent = s.categoria;
-      document.querySelector('.detail-layout h1').textContent = s.titulo;
-      document.querySelector('.detail-layout p').textContent = `Por ${s.fotografo} · ${s.ciudad}, España`;
-      document.querySelector('.detail-layout h2').firstChild.textContent = `${s.precio} € `;
+      document.getElementById('detail-badge').textContent = s.categoria;
+      document.getElementById('detail-title').textContent = s.titulo;
+      document.getElementById('detail-meta').textContent =
+        `Por ${s.fotografo} · ${s.ciudad}, España · ★ ${s.valoracion.toFixed(1)} (${s.resenas} ${s.resenas === 1 ? 'reseña' : 'reseñas'})`;
+      document.getElementById('detail-price').firstChild.textContent = `${s.precio} € `;
+      document.getElementById('detail-desc').textContent = s.descripcion;
       document.querySelector('.detail-img').style.backgroundImage = `url("${s.imagen.replace(/w=\d+/, 'w=1000')}")`;
 
+      const horas = s.duracionHoras < 1
+        ? `${Math.round(s.duracionHoras * 60)} minutos de sesión`
+        : `${String(s.duracionHoras).replace('.', ',')} ${s.duracionHoras === 1 ? 'hora' : 'horas'} de sesión`;
+      const entrega = s.entregaHoras <= 72 ? `${s.entregaHoras} h` : `${Math.round(s.entregaHoras / 24)} días`;
+      const incluye = [horas, `${s.fotosIncluidas} fotos retocadas`, `Entrega digital en ${entrega}`];
+      if (s.fotografoExperiencia) incluye.push(`${s.fotografoExperiencia} años de experiencia`);
+      const ul = document.getElementById('detail-incluye');
+      ul.replaceChildren(...incluye.map((t) => {
+        const li = document.createElement('li');
+        li.textContent = `✓ ${t}`;
+        return li;
+      }));
+
+      /* ---------- Resumen del pago ---------- */
       const filas = document.querySelectorAll('.checkout-summary-row');
       filas[0].children[0].textContent = `Sesión de ${s.categoria.toLowerCase()}`;
       filas[0].children[1].textContent = euros(s.precio);
@@ -295,6 +361,30 @@
       filas[2].children[1].textContent = euros(GASTOS);
       document.querySelector('.checkout-summary-row.total span:last-child').textContent = euros(s.precio + GASTOS);
       document.querySelector('.checkout-form button[type="submit"]').textContent = `Pagar ${euros(s.precio + GASTOS)} y confirmar`;
+
+      /* ---------- Reseñas ---------- */
+      if (s.listaResenas.length > 0) {
+        document.getElementById('detail-reviews-title').textContent = `Reseñas (${s.listaResenas.length})`;
+        document.getElementById('detail-reviews-list').replaceChildren(...s.listaResenas.map((r) => {
+          const art = document.createElement('article');
+          art.className = 'detail-review';
+          const head = document.createElement('div');
+          head.className = 'detail-review__head';
+          const autor = document.createElement('span');
+          autor.textContent = r.autor;
+          const nota = document.createElement('span');
+          nota.textContent = '★'.repeat(r.puntuacion) + '☆'.repeat(5 - r.puntuacion);
+          nota.setAttribute('aria-label', `${r.puntuacion} de 5`);
+          head.append(autor, nota);
+          const p = document.createElement('p');
+          p.textContent = r.comentario || '';
+          art.append(head, p);
+          return art;
+        }));
+        document.getElementById('detail-reviews').hidden = false;
+      }
+
+      layout.setAttribute('aria-busy', 'false');
     })();
   </script>
   <script src="js/ui.js"></script>
