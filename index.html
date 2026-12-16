@@ -214,25 +214,25 @@
           </div>
 
           <div class="categories-grid">
-            <a href="detalle.html" class="category-card">
+            <a href="detalle.html?servicio=retratos" class="category-card">
               <img loading="lazy" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=500&auto=format&fit=crop"
                 alt="Retratos">
               <div class="category-card__title">Retratos</div>
               <div class="category-card__arrow">↗</div>
             </a>
-            <a href="detalle.html" class="category-card">
+            <a href="detalle.html?servicio=bodas" class="category-card">
               <img loading="lazy" src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=500&auto=format&fit=crop"
                 alt="Bodas">
               <div class="category-card__title">Bodas</div>
               <div class="category-card__arrow">↗</div>
             </a>
-            <a href="detalle.html" class="category-card">
+            <a href="detalle.html?servicio=familia" class="category-card">
               <img loading="lazy" src="https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=500&auto=format&fit=crop"
                 alt="Familia">
               <div class="category-card__title">Familia</div>
               <div class="category-card__arrow">↗</div>
             </a>
-            <a href="detalle.html" class="category-card">
+            <a href="detalle.html?servicio=editorial" class="category-card">
               <img loading="lazy" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=500&auto=format&fit=crop"
                 alt="Editorial">
               <div class="category-card__title">Editorial</div>
@@ -241,7 +241,7 @@
           </div>
         </section>
 
-        <!-- Servicios (renderizados dinámicamente desde js/mockData.js) -->
+        <!-- Servicios (renderizados dinámicamente con datos de la API: GET /api/ofertas) -->
         <section id="servicios" class="services-section">
           <div class="section-header">
             <div>
@@ -300,7 +300,7 @@
       </main>
     </div>
   </div>
-  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/dashboard.js"></script>
 </body>

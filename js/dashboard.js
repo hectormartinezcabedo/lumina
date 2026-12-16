@@ -1,7 +1,8 @@
 /* ==========================================================================
    dashboard.js — Renderizado dinámico de tarjetas + filtro en tiempo real
-   Lee el array SERVICIOS (mockData.js) e inyecta las tarjetas en el DOM
-   usando <template> + cloneNode. Filtra por texto y categoría al vuelo.
+   Pide los servicios a la API (GET /api/ofertas, ver js/api.js) e inyecta
+   las tarjetas en el DOM usando <template> + cloneNode.
+   Filtra por texto y categoría al vuelo.
    ========================================================================== */
 
 /* ---------- Fecha de hoy y saludo según la hora (siempre actuales) ---------- */
@@ -27,17 +28,34 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(updateTodayHeader, 60 * 1000);
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const grid = document.getElementById("services-grid");
   const template = document.getElementById("service-card-template");
-  if (!grid || !template || typeof SERVICIOS === "undefined") return;
+  if (!grid || !template) return;
+
+  const counter = document.getElementById("services-count");
+
+  /* ---------- Carga de datos desde la base de datos (vía API) ---------- */
+  let SERVICIOS = [];
+  counter.textContent = "Cargando servicios…";
+  try {
+    SERVICIOS = await apiGet("/ofertas");
+  } catch (err) {
+    console.error("No se pudieron cargar los servicios:", err);
+    counter.textContent = "No se han podido cargar los servicios";
+    const aviso = document.createElement("p");
+    aviso.className = "services-error";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = "No hay conexión con el servidor. Comprueba que la API está arrancada (npm start en /backend) y recarga la página.";
+    grid.replaceChildren(aviso);
+    return;
+  }
 
   const searchInputs = [
     document.getElementById("dashboard-search"),
     document.querySelector(".topbar .search-bar input")
   ].filter(Boolean);
   const chipsWrap = document.getElementById("dashboard-chips");
-  const counter = document.getElementById("services-count");
   const empty = document.getElementById("services-empty");
   const clearBtn = document.getElementById("services-clear");
   const sortSelect = document.getElementById("services-sort");
@@ -83,13 +101,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function createCard(s) {
     const node = template.content.cloneNode(true);
     const link = node.querySelector(".card-link");
-    link.href = `detalle.html?servicio=${encodeURIComponent(s.categoria.toLowerCase())}&id=${s.id}`;
+    link.href = `detalle.html?id=${s.id}`;
     node.querySelector(".card__img").style.backgroundImage = `url(${JSON.stringify(s.imagen)})`;
     node.querySelector(".card__badge").textContent = s.categoria;
     node.querySelector(".card__title").textContent = s.titulo;
     node.querySelector(".js-autor").textContent = `Por ${s.fotografo}`;
     node.querySelector(".js-ciudad").textContent = s.ciudad;
-    node.querySelector(".js-rating").textContent = `★ ${s.valoracion.toFixed(1)} (${s.resenas})`;
+    node.querySelector(".js-rating").textContent = s.resenas > 0 ? `★ ${s.valoracion.toFixed(1)} (${s.resenas})` : "★ Nuevo";
     node.querySelector(".card__price").textContent = `Desde ${s.precio} €`;
 
     const heart = node.querySelector(".js-fav");
